@@ -497,3 +497,22 @@
    fun:PyUnicode_FSConverter
 }
 
+# uv-installed CPython 3.10 (python-build-standalone). At startup, getpath.c's
+# joinpath2() calls wcscat(), and glibc runs __wcscat_avx2, whose 32-byte vector
+# loads read past the end of the string. Valgrind 3.22 doesn't intercept wcscat,
+# so it reports them; how many depends on the length of the install prefix.
+# The obj: line limits these rules to uv's interpreters. Addr32/Cond rules
+# can't hide leaks.
+{
+   uv-cpython-3.10-wcscat-avx2-addr
+   Memcheck:Addr32
+   fun:__wcscat_avx2
+   obj:*/uv/python/cpython-3.10*
+}
+
+{
+   uv-cpython-3.10-wcscat-avx2-cond
+   Memcheck:Cond
+   fun:__wcscat_avx2
+   obj:*/uv/python/cpython-3.10*
+}
