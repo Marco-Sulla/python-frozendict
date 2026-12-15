@@ -1,4 +1,4 @@
-from collections import OrderedDict
+from collections import ChainMap, OrderedDict, UserDict
 from collections.abc import MutableSequence, Sequence
 from enum import Enum
 from types import MappingProxyType
@@ -135,6 +135,19 @@ def my_enum():
 
 def test_deepfreeze(before_cure, after_cure):
     assert cool.deepfreeze(before_cure) == after_cure
+
+
+def test_deepfreeze_non_dict_mapping():
+    # MutableMapping is in the conversion map, so mappings that are not
+    # dict subclasses must freeze like the equivalent dict, nested too
+    for mapping in (UserDict, ChainMap):
+        assert cool.deepfreeze(
+            mapping({"items": [1, 2]})
+        ) == frozendict(items=(1, 2))
+    
+    assert cool.deepfreeze(
+        {"nested": UserDict({"x": [1]})}
+    ) == frozendict(nested=frozendict(x=(1,)))
 
 
 def test_deepfreeze_object_attributes():

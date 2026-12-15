@@ -29,8 +29,13 @@ def getItems(o):
     if not isinstance(o, abc.Iterable):
         raise TypeError("object must be an iterable")
     
-    if isinstance(o, abc.Mapping):
+    if isinstance(o, dict):
         return dict.items
+    
+    if isinstance(o, abc.Mapping):
+        # dict.items does not apply to mappings that are not dict
+        # subclasses, e.g. UserDict or ChainMap
+        return abc.Mapping.items
     
     return enumerate
 
