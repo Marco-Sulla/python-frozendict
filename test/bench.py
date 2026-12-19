@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import builtins
 import argparse
 import timeit
 from copy import copy
@@ -11,6 +12,16 @@ import immutables
 
 from frozendict import frozendict
 
+try:
+    py_frozendict: Any = vars(builtins)["frozendict"]
+
+except (AttributeError, ImportError, KeyError) as _err:
+    print("Your Python version is below 3.15.")
+
+try:
+    from frozndict import frozendict as RustFrozenDict
+except ImportError as err:
+    print("frozndict not installed")
 
 def mad(data, xbar=None):
     if xbar is None:
@@ -67,6 +78,8 @@ object_types = {
     "dict": dict,
     "fd": frozendict,
     "map": immutables.Map,
+    "py315_frozendict": py_frozendict,
+    "frozndict": RustFrozenDict,
 }
 
 key_kinds = ("str", "int")
@@ -313,6 +326,15 @@ def main(number, skip, keys, sizes, run, seed):
                             benchmark["code"] = "copy_()"
                             benchmark["setup"] = "copy_ = o.copy"
                     
+                    if benchmark["name"] in (
+                        "pickle.loads",
+                        "set",
+                    ) and (isinstance(o, RustFrozenDict) or isinstance(o, py_frozendict)):
+                        continue
+                    
+                    if benchmark["name"] == "delete" and (isinstance(o, RustFrozenDict) or isinstance(o, py_frozendict)):
+                        continue
+
                     if (
                         bench_name == bench_fromkeys_name and 
                         type(o) is immutables.Map
@@ -329,7 +351,12 @@ def main(number, skip, keys, sizes, run, seed):
                         stmt = benchmark["code"], 
                         setup = benchmark["setup"], 
                         globals = {
-                            "o": copy(o),
+                            "o": (
+                                copy(o)
+                                if isinstance(o, dict)
+                                and not isinstance(o, RustFrozenDict)
+                                else o
+                            ),
                             "d": d.copy(),
                             "one_key": one_key,
                             "copy": copy,
@@ -390,7 +417,7 @@ def parse_args():
     benchmark_ids = tuple(b["id"] for b in get_benchmarks())
 
     parser = argparse.ArgumentParser(
-        description="Benchmark dict against frozendict and immutables.Map."
+        description="Benchmark dict against frozendict, immutables.Map, frozndict and builtins frozendict."
     )
 
     parser.add_argument(

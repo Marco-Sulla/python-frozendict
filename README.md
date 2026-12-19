@@ -300,243 +300,353 @@ On the contrary, if you want the pure py implementation, you can pass the env va
 
 # Benchmarks
 
-Some benchmarks between `dict`, `frozendict` and `immutables.Map` [1].
+Some benchmarks between `dict`, `frozendict`, `immutables.Map`, [python 3.15 builtin frozendict](https://docs.python.org/3/whatsnew/3.15.html#whatsnew315-frozendict) and a [rust FrozenDict](https://pypi.org/project/frozndict/) implementation [1].
 
 * `init(d)` means construction from a dict.
 * `init(kwargs)` means construction from keyword arguments (e.g. `frozendict(a=1, b=2)`).
 * `init(o)` means constructor applied to the object itself.
 * `init(holes)` means construction from a dict with holes.
 
+The first frozendict in the benchmarks below is this project C implementation. The second one is the Python 3.15 built-in frozendict. And `FrozenDict` is the Rust implementation.
 
 ```
 ################################################################################
 Seed: 0
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-init(d)     ; Size:    5; Keys: str; Type:       dict; Time: 8.72e-08; CV: 2e-01
-init(d)     ; Size:    5; Keys: str; Type: frozendict; Time: 8.23e-08; CV: 2e-01
-init(d)     ; Size:    5; Keys: str; Type:        Map; Time: 4.64e-07; CV: 2e-01
+init(d)     ; Size:    5; Keys: str; Type:       dict; Time: 1.03e-07; CV: 5e-01
+init(d)     ; Size:    5; Keys: str; Type: frozendict; Time: 9.31e-07; CV: 1e-01
+init(d)     ; Size:    5; Keys: str; Type:        Map; Time: 5.53e-07; CV: 5e-01
+init(d)     ; Size:    5; Keys: str; Type: frozendict; Time: 1.09e-07; CV: 2e-01
+init(d)     ; Size:    5; Keys: str; Type: FrozenDict; Time: 4.19e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(d)     ; Size:    5; Keys: int; Type:       dict; Time: 9.16e-08; CV: 8e-02
-init(d)     ; Size:    5; Keys: int; Type: frozendict; Time: 8.01e-08; CV: 5e-01
-init(d)     ; Size:    5; Keys: int; Type:        Map; Time: 4.83e-07; CV: 2e-01
+init(d)     ; Size:    5; Keys: int; Type:       dict; Time: 1.03e-07; CV: 1e-01
+init(d)     ; Size:    5; Keys: int; Type: frozendict; Time: 9.24e-07; CV: 7e-02
+init(d)     ; Size:    5; Keys: int; Type:        Map; Time: 5.56e-07; CV: 2e-01
+init(d)     ; Size:    5; Keys: int; Type: frozendict; Time: 1.09e-07; CV: 2e-01
+init(d)     ; Size:    5; Keys: int; Type: FrozenDict; Time: 4.16e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(d)     ; Size: 5000; Keys: str; Type:       dict; Time: 3.43e-05; CV: 6e-02
-init(d)     ; Size: 5000; Keys: str; Type: frozendict; Time: 3.44e-05; CV: 2e-01
-init(d)     ; Size: 5000; Keys: str; Type:        Map; Time: 7.82e-04; CV: 7e-02
+init(d)     ; Size: 5000; Keys: str; Type:       dict; Time: 6.66e-05; CV: 1e-01
+init(d)     ; Size: 5000; Keys: str; Type: frozendict; Time: 6.78e-05; CV: 1e-01
+init(d)     ; Size: 5000; Keys: str; Type:        Map; Time: 8.94e-04; CV: 2e-01
+init(d)     ; Size: 5000; Keys: str; Type: frozendict; Time: 6.65e-05; CV: 1e-01
+init(d)     ; Size: 5000; Keys: str; Type: FrozenDict; Time: 3.40e-03; CV: 7e-02
 ////////////////////////////////////////////////////////////////////////////////
-init(d)     ; Size: 5000; Keys: int; Type:       dict; Time: 1.50e-05; CV: 4e-02
-init(d)     ; Size: 5000; Keys: int; Type: frozendict; Time: 1.55e-05; CV: 1e-01
-init(d)     ; Size: 5000; Keys: int; Type:        Map; Time: 5.06e-04; CV: 1e-01
+init(d)     ; Size: 5000; Keys: int; Type:       dict; Time: 3.00e-05; CV: 9e-02
+init(d)     ; Size: 5000; Keys: int; Type: frozendict; Time: 3.00e-05; CV: 5e-01
+init(d)     ; Size: 5000; Keys: int; Type:        Map; Time: 6.04e-04; CV: 8e-02
+init(d)     ; Size: 5000; Keys: int; Type: frozendict; Time: 2.89e-05; CV: 3e-01
+init(d)     ; Size: 5000; Keys: int; Type: FrozenDict; Time: 3.37e-03; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-init(kwargs); Size:    5; Keys: str; Type:       dict; Time: 1.89e-07; CV: 1e-01
-init(kwargs); Size:    5; Keys: str; Type: frozendict; Time: 1.63e-07; CV: 2e-01
-init(kwargs); Size:    5; Keys: str; Type:        Map; Time: 6.03e-07; CV: 2e-01
+init(kwargs); Size:    5; Keys: str; Type:       dict; Time: 1.94e-07; CV: 1e-01
+init(kwargs); Size:    5; Keys: str; Type: frozendict; Time: 1.81e-06; CV: 6e-01
+init(kwargs); Size:    5; Keys: str; Type:        Map; Time: 7.15e-07; CV: 1e-01
+init(kwargs); Size:    5; Keys: str; Type: frozendict; Time: 1.95e-07; CV: 1e-01
+init(kwargs); Size:    5; Keys: str; Type: FrozenDict; Time: 4.55e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(kwargs); Size: 5000; Keys: str; Type:       dict; Time: 4.61e-04; CV: 7e-02
-init(kwargs); Size: 5000; Keys: str; Type: frozendict; Time: 3.70e-04; CV: 4e-02
-init(kwargs); Size: 5000; Keys: str; Type:        Map; Time: 1.04e-03; CV: 1e-01
+init(kwargs); Size: 5000; Keys: str; Type:       dict; Time: 5.54e-04; CV: 2e-01
+init(kwargs); Size: 5000; Keys: str; Type: frozendict; Time: 1.39e-03; CV: 2e-01
+init(kwargs); Size: 5000; Keys: str; Type:        Map; Time: 1.18e-03; CV: 2e-01
+init(kwargs); Size: 5000; Keys: str; Type: frozendict; Time: 5.40e-04; CV: 2e-01
+init(kwargs); Size: 5000; Keys: str; Type: FrozenDict; Time: 4.00e-03; CV: 1e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-init(seq2)  ; Size:    5; Keys: str; Type:       dict; Time: 2.45e-07; CV: 1e-01
-init(seq2)  ; Size:    5; Keys: str; Type: frozendict; Time: 2.67e-07; CV: 5e-02
-init(seq2)  ; Size:    5; Keys: str; Type:        Map; Time: 4.22e-07; CV: 1e-01
+init(seq2)  ; Size:    5; Keys: str; Type:       dict; Time: 2.50e-07; CV: 2e-01
+init(seq2)  ; Size:    5; Keys: str; Type: frozendict; Time: 1.09e-06; CV: 1e-01
+init(seq2)  ; Size:    5; Keys: str; Type:        Map; Time: 4.97e-07; CV: 3e-01
+init(seq2)  ; Size:    5; Keys: str; Type: frozendict; Time: 2.52e-07; CV: 3e-01
+init(seq2)  ; Size:    5; Keys: str; Type: FrozenDict; Time: 9.01e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(seq2)  ; Size:    5; Keys: int; Type:       dict; Time: 2.45e-07; CV: 2e-01
-init(seq2)  ; Size:    5; Keys: int; Type: frozendict; Time: 2.82e-07; CV: 4e-02
-init(seq2)  ; Size:    5; Keys: int; Type:        Map; Time: 4.22e-07; CV: 9e-02
+init(seq2)  ; Size:    5; Keys: int; Type:       dict; Time: 2.61e-07; CV: 1e-01
+init(seq2)  ; Size:    5; Keys: int; Type: frozendict; Time: 1.11e-06; CV: 2e-01
+init(seq2)  ; Size:    5; Keys: int; Type:        Map; Time: 5.09e-07; CV: 2e-01
+init(seq2)  ; Size:    5; Keys: int; Type: frozendict; Time: 2.62e-07; CV: 2e-01
+init(seq2)  ; Size:    5; Keys: int; Type: FrozenDict; Time: 9.00e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(seq2)  ; Size: 5000; Keys: str; Type:       dict; Time: 2.25e-04; CV: 4e-01
-init(seq2)  ; Size: 5000; Keys: str; Type: frozendict; Time: 2.34e-04; CV: 1e-01
-init(seq2)  ; Size: 5000; Keys: str; Type:        Map; Time: 6.93e-04; CV: 1e-01
+init(seq2)  ; Size: 5000; Keys: str; Type:       dict; Time: 2.62e-04; CV: 2e-01
+init(seq2)  ; Size: 5000; Keys: str; Type: frozendict; Time: 2.64e-04; CV: 3e-01
+init(seq2)  ; Size: 5000; Keys: str; Type:        Map; Time: 8.06e-04; CV: 1e-01
+init(seq2)  ; Size: 5000; Keys: str; Type: frozendict; Time: 2.63e-04; CV: 1e-01
+init(seq2)  ; Size: 5000; Keys: str; Type: FrozenDict; Time: 2.65e-04; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(seq2)  ; Size: 5000; Keys: int; Type:       dict; Time: 1.53e-04; CV: 2e-01
-init(seq2)  ; Size: 5000; Keys: int; Type: frozendict; Time: 1.81e-04; CV: 7e-01
-init(seq2)  ; Size: 5000; Keys: int; Type:        Map; Time: 4.20e-04; CV: 7e-01
+init(seq2)  ; Size: 5000; Keys: int; Type:       dict; Time: 1.67e-04; CV: 1e-01
+init(seq2)  ; Size: 5000; Keys: int; Type: frozendict; Time: 1.70e-04; CV: 2e-01
+init(seq2)  ; Size: 5000; Keys: int; Type:        Map; Time: 5.36e-04; CV: 4e-01
+init(seq2)  ; Size: 5000; Keys: int; Type: frozendict; Time: 1.69e-04; CV: 2e-01
+init(seq2)  ; Size: 5000; Keys: int; Type: FrozenDict; Time: 1.70e-04; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-init(o)     ; Size:    5; Keys: str; Type:       dict; Time: 9.47e-08; CV: 1e-01
-init(o)     ; Size:    5; Keys: str; Type: frozendict; Time: 2.37e-08; CV: 1e-02
-init(o)     ; Size:    5; Keys: str; Type:        Map; Time: 7.95e-08; CV: 2e-02
+init(o)     ; Size:    5; Keys: str; Type:       dict; Time: 1.03e-07; CV: 2e-01
+init(o)     ; Size:    5; Keys: str; Type: frozendict; Time: 3.23e-07; CV: 2e-01
+init(o)     ; Size:    5; Keys: str; Type:        Map; Time: 9.16e-08; CV: 2e-01
+init(o)     ; Size:    5; Keys: str; Type: frozendict; Time: 2.97e-08; CV: 9e-02
+init(o)     ; Size:    5; Keys: str; Type: FrozenDict; Time: 4.83e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(o)     ; Size:    5; Keys: int; Type:       dict; Time: 9.29e-08; CV: 1e-01
-init(o)     ; Size:    5; Keys: int; Type: frozendict; Time: 2.28e-08; CV: 4e-02
-init(o)     ; Size:    5; Keys: int; Type:        Map; Time: 7.84e-08; CV: 5e-01
+init(o)     ; Size:    5; Keys: int; Type:       dict; Time: 1.03e-07; CV: 1e-01
+init(o)     ; Size:    5; Keys: int; Type: frozendict; Time: 3.23e-07; CV: 2e-01
+init(o)     ; Size:    5; Keys: int; Type:        Map; Time: 9.13e-08; CV: 2e-01
+init(o)     ; Size:    5; Keys: int; Type: frozendict; Time: 2.97e-08; CV: 1e-01
+init(o)     ; Size:    5; Keys: int; Type: FrozenDict; Time: 4.80e-06; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(o)     ; Size: 5000; Keys: str; Type:       dict; Time: 3.51e-05; CV: 6e-02
-init(o)     ; Size: 5000; Keys: str; Type: frozendict; Time: 2.19e-08; CV: 3e-02
-init(o)     ; Size: 5000; Keys: str; Type:        Map; Time: 7.92e-08; CV: 8e-02
+init(o)     ; Size: 5000; Keys: str; Type:       dict; Time: 6.67e-05; CV: 1e-01
+init(o)     ; Size: 5000; Keys: str; Type: frozendict; Time: 3.23e-07; CV: 1e-01
+init(o)     ; Size: 5000; Keys: str; Type:        Map; Time: 9.13e-08; CV: 1e-01
+init(o)     ; Size: 5000; Keys: str; Type: frozendict; Time: 2.97e-08; CV: 7e-02
+init(o)     ; Size: 5000; Keys: str; Type: FrozenDict; Time: 3.71e-03; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(o)     ; Size: 5000; Keys: int; Type:       dict; Time: 1.69e-05; CV: 5e-02
-init(o)     ; Size: 5000; Keys: int; Type: frozendict; Time: 2.37e-08; CV: 8e-02
-init(o)     ; Size: 5000; Keys: int; Type:        Map; Time: 7.89e-08; CV: 2e-02
+init(o)     ; Size: 5000; Keys: int; Type:       dict; Time: 2.82e-05; CV: 2e-01
+init(o)     ; Size: 5000; Keys: int; Type: frozendict; Time: 3.23e-07; CV: 2e-01
+init(o)     ; Size: 5000; Keys: int; Type:        Map; Time: 9.14e-08; CV: 7e-02
+init(o)     ; Size: 5000; Keys: int; Type: frozendict; Time: 2.97e-08; CV: 1e-01
+init(o)     ; Size: 5000; Keys: int; Type: FrozenDict; Time: 3.60e-03; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-init(holes) ; Size:    4; Keys: str; Type:       dict; Time: 1.97e-07; CV: 9e-02
-init(holes) ; Size:    4; Keys: str; Type: frozendict; Time: 1.35e-07; CV: 2e-02
-init(holes) ; Size:    4; Keys: str; Type:        Map; Time: 3.91e-07; CV: 3e-01
+init(holes) ; Size:    4; Keys: str; Type:       dict; Time: 2.34e-07; CV: 1e-01
+init(holes) ; Size:    4; Keys: str; Type: frozendict; Time: 1.07e-06; CV: 2e-01
+init(holes) ; Size:    4; Keys: str; Type:        Map; Time: 4.64e-07; CV: 4e-01
+init(holes) ; Size:    4; Keys: str; Type: frozendict; Time: 2.39e-07; CV: 2e-01
+init(holes) ; Size:    4; Keys: str; Type: FrozenDict; Time: 3.62e-06; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(holes) ; Size:    4; Keys: int; Type:       dict; Time: 1.91e-07; CV: 5e-01
-init(holes) ; Size:    4; Keys: int; Type: frozendict; Time: 1.31e-07; CV: 9e-02
-init(holes) ; Size:    4; Keys: int; Type:        Map; Time: 3.88e-07; CV: 6e-01
+init(holes) ; Size:    4; Keys: int; Type:       dict; Time: 2.24e-07; CV: 2e-01
+init(holes) ; Size:    4; Keys: int; Type: frozendict; Time: 1.06e-06; CV: 1e-01
+init(holes) ; Size:    4; Keys: int; Type:        Map; Time: 4.72e-07; CV: 3e-01
+init(holes) ; Size:    4; Keys: int; Type: frozendict; Time: 2.25e-07; CV: 2e-01
+init(holes) ; Size:    4; Keys: int; Type: FrozenDict; Time: 3.62e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(holes) ; Size: 4999; Keys: str; Type:       dict; Time: 1.46e-04; CV: 3e-01
-init(holes) ; Size: 4999; Keys: str; Type: frozendict; Time: 1.10e-04; CV: 2e-01
-init(holes) ; Size: 4999; Keys: str; Type:        Map; Time: 7.82e-04; CV: 2e-01
+init(holes) ; Size: 4999; Keys: str; Type:       dict; Time: 1.94e-04; CV: 1e-01
+init(holes) ; Size: 4999; Keys: str; Type: frozendict; Time: 1.95e-04; CV: 9e-02
+init(holes) ; Size: 4999; Keys: str; Type:        Map; Time: 8.91e-04; CV: 2e-01
+init(holes) ; Size: 4999; Keys: str; Type: frozendict; Time: 1.94e-04; CV: 1e-01
+init(holes) ; Size: 4999; Keys: str; Type: FrozenDict; Time: 3.53e-03; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-init(holes) ; Size: 4999; Keys: int; Type:       dict; Time: 1.06e-04; CV: 4e-02
-init(holes) ; Size: 4999; Keys: int; Type: frozendict; Time: 8.11e-05; CV: 5e-02
-init(holes) ; Size: 4999; Keys: int; Type:        Map; Time: 5.06e-04; CV: 3e-01
+init(holes) ; Size: 4999; Keys: int; Type:       dict; Time: 1.30e-04; CV: 1e-01
+init(holes) ; Size: 4999; Keys: int; Type: frozendict; Time: 1.32e-04; CV: 1e-01
+init(holes) ; Size: 4999; Keys: int; Type:        Map; Time: 6.02e-04; CV: 1e-01
+init(holes) ; Size: 4999; Keys: int; Type: frozendict; Time: 1.31e-04; CV: 2e-01
+init(holes) ; Size: 4999; Keys: int; Type: FrozenDict; Time: 3.47e-03; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-copy        ; Size:    5; Keys: str; Type:       dict; Time: 6.66e-08; CV: 6e-01
-copy        ; Size:    5; Keys: str; Type: frozendict; Time: 2.09e-08; CV: 2e-02
-copy        ; Size:    5; Keys: str; Type:        Map; Time: 2.03e-06; CV: 2e-01
+copy        ; Size:    5; Keys: str; Type:       dict; Time: 8.24e-08; CV: 8e-02
+copy        ; Size:    5; Keys: str; Type: frozendict; Time: 5.36e-08; CV: 2e-01
+copy        ; Size:    5; Keys: str; Type:        Map; Time: 1.51e-06; CV: 2e-01
+copy        ; Size:    5; Keys: str; Type: frozendict; Time: 2.69e-08; CV: 1e-01
+copy        ; Size:    5; Keys: str; Type: FrozenDict; Time: 5.56e-07; CV: 9e-02
 ////////////////////////////////////////////////////////////////////////////////
-copy        ; Size:    5; Keys: int; Type:       dict; Time: 6.63e-08; CV: 8e-01
-copy        ; Size:    5; Keys: int; Type: frozendict; Time: 2.50e-08; CV: 1e-02
-copy        ; Size:    5; Keys: int; Type:        Map; Time: 2.01e-06; CV: 1e-01
+copy        ; Size:    5; Keys: int; Type:       dict; Time: 7.60e-08; CV: 1e-01
+copy        ; Size:    5; Keys: int; Type: frozendict; Time: 5.36e-08; CV: 2e-01
+copy        ; Size:    5; Keys: int; Type:        Map; Time: 1.55e-06; CV: 2e-01
+copy        ; Size:    5; Keys: int; Type: frozendict; Time: 2.69e-08; CV: 9e-02
+copy        ; Size:    5; Keys: int; Type: FrozenDict; Time: 5.91e-07; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-copy        ; Size: 5000; Keys: str; Type:       dict; Time: 3.40e-05; CV: 4e-02
-copy        ; Size: 5000; Keys: str; Type: frozendict; Time: 1.92e-08; CV: 4e-02
-copy        ; Size: 5000; Keys: str; Type:        Map; Time: 1.01e-03; CV: 4e-02
+copy        ; Size: 5000; Keys: str; Type:       dict; Time: 6.66e-05; CV: 2e-01
+copy        ; Size: 5000; Keys: str; Type: frozendict; Time: 5.36e-08; CV: 2e-01
+copy        ; Size: 5000; Keys: str; Type:        Map; Time: 1.15e-03; CV: 2e-01
+copy        ; Size: 5000; Keys: str; Type: frozendict; Time: 2.69e-08; CV: 2e-01
+copy        ; Size: 5000; Keys: str; Type: FrozenDict; Time: 3.77e-04; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-copy        ; Size: 5000; Keys: int; Type:       dict; Time: 1.50e-05; CV: 8e-02
-copy        ; Size: 5000; Keys: int; Type: frozendict; Time: 1.88e-08; CV: 3e+00
-copy        ; Size: 5000; Keys: int; Type:        Map; Time: 7.43e-04; CV: 2e-01
+copy        ; Size: 5000; Keys: int; Type:       dict; Time: 2.79e-05; CV: 1e-01
+copy        ; Size: 5000; Keys: int; Type: frozendict; Time: 5.36e-08; CV: 1e-01
+copy        ; Size: 5000; Keys: int; Type:        Map; Time: 8.48e-04; CV: 2e-01
+copy        ; Size: 5000; Keys: int; Type: frozendict; Time: 2.69e-08; CV: 1e-01
+copy        ; Size: 5000; Keys: int; Type: FrozenDict; Time: 2.53e-04; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-iter keys   ; Size:    5; Keys: str; Type:       dict; Time: 7.95e-08; CV: 5e-02
-iter keys   ; Size:    5; Keys: str; Type: frozendict; Time: 7.12e-08; CV: 9e-01
-iter keys   ; Size:    5; Keys: str; Type:        Map; Time: 1.27e-07; CV: 7e-02
+iter keys   ; Size:    5; Keys: str; Type:       dict; Time: 1.25e-07; CV: 3e-01
+iter keys   ; Size:    5; Keys: str; Type: frozendict; Time: 1.23e-07; CV: 2e-01
+iter keys   ; Size:    5; Keys: str; Type:        Map; Time: 2.17e-07; CV: 2e-01
+iter keys   ; Size:    5; Keys: str; Type: frozendict; Time: 1.23e-07; CV: 2e-01
+iter keys   ; Size:    5; Keys: str; Type: FrozenDict; Time: 1.23e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter keys   ; Size:    5; Keys: int; Type:       dict; Time: 7.07e-08; CV: 5e-01
-iter keys   ; Size:    5; Keys: int; Type: frozendict; Time: 7.89e-08; CV: 3e-02
-iter keys   ; Size:    5; Keys: int; Type:        Map; Time: 1.17e-07; CV: 5e-02
+iter keys   ; Size:    5; Keys: int; Type:       dict; Time: 1.18e-07; CV: 2e-01
+iter keys   ; Size:    5; Keys: int; Type: frozendict; Time: 1.22e-07; CV: 1e-01
+iter keys   ; Size:    5; Keys: int; Type:        Map; Time: 2.15e-07; CV: 2e-01
+iter keys   ; Size:    5; Keys: int; Type: frozendict; Time: 1.18e-07; CV: 1e-01
+iter keys   ; Size:    5; Keys: int; Type: FrozenDict; Time: 1.18e-07; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter keys   ; Size: 5000; Keys: str; Type:       dict; Time: 5.97e-05; CV: 6e-02
-iter keys   ; Size: 5000; Keys: str; Type: frozendict; Time: 4.07e-05; CV: 8e-01
-iter keys   ; Size: 5000; Keys: str; Type:        Map; Time: 8.36e-05; CV: 1e+00
+iter keys   ; Size: 5000; Keys: str; Type:       dict; Time: 6.97e-05; CV: 1e-01
+iter keys   ; Size: 5000; Keys: str; Type: frozendict; Time: 6.97e-05; CV: 1e-01
+iter keys   ; Size: 5000; Keys: str; Type:        Map; Time: 1.11e-04; CV: 1e-01
+iter keys   ; Size: 5000; Keys: str; Type: frozendict; Time: 6.96e-05; CV: 1e-01
+iter keys   ; Size: 5000; Keys: str; Type: FrozenDict; Time: 6.96e-05; CV: 9e-02
 ////////////////////////////////////////////////////////////////////////////////
-iter keys   ; Size: 5000; Keys: int; Type:       dict; Time: 4.63e-05; CV: 1e+01
-iter keys   ; Size: 5000; Keys: int; Type: frozendict; Time: 4.60e-05; CV: 2e+00
-iter keys   ; Size: 5000; Keys: int; Type:        Map; Time: 6.37e-05; CV: 1e-01
+iter keys   ; Size: 5000; Keys: int; Type:       dict; Time: 6.69e-05; CV: 3e-01
+iter keys   ; Size: 5000; Keys: int; Type: frozendict; Time: 6.71e-05; CV: 1e-01
+iter keys   ; Size: 5000; Keys: int; Type:        Map; Time: 8.64e-05; CV: 2e-01
+iter keys   ; Size: 5000; Keys: int; Type: frozendict; Time: 6.70e-05; CV: 1e-01
+iter keys   ; Size: 5000; Keys: int; Type: FrozenDict; Time: 6.71e-05; CV: 5e-02
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-iter values ; Size:    5; Keys: str; Type:       dict; Time: 7.67e-08; CV: 4e-02
-iter values ; Size:    5; Keys: str; Type: frozendict; Time: 8.20e-08; CV: 3e-02
-iter values ; Size:    5; Keys: str; Type:        Map; Time: 1.27e-07; CV: 3e-02
+iter values ; Size:    5; Keys: str; Type:       dict; Time: 1.25e-07; CV: 1e-01
+iter values ; Size:    5; Keys: str; Type: frozendict; Time: 1.25e-07; CV: 1e-01
+iter values ; Size:    5; Keys: str; Type:        Map; Time: 2.18e-07; CV: 2e-01
+iter values ; Size:    5; Keys: str; Type: frozendict; Time: 1.25e-07; CV: 1e-01
+iter values ; Size:    5; Keys: str; Type: FrozenDict; Time: 1.25e-07; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter values ; Size:    5; Keys: int; Type:       dict; Time: 8.19e-08; CV: 4e+00
-iter values ; Size:    5; Keys: int; Type: frozendict; Time: 7.36e-08; CV: 5e-02
-iter values ; Size:    5; Keys: int; Type:        Map; Time: 1.22e-07; CV: 1e-01
+iter values ; Size:    5; Keys: int; Type:       dict; Time: 1.21e-07; CV: 8e-02
+iter values ; Size:    5; Keys: int; Type: frozendict; Time: 1.24e-07; CV: 4e-01
+iter values ; Size:    5; Keys: int; Type:        Map; Time: 2.15e-07; CV: 6e-01
+iter values ; Size:    5; Keys: int; Type: frozendict; Time: 1.21e-07; CV: 2e-01
+iter values ; Size:    5; Keys: int; Type: FrozenDict; Time: 1.21e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter values ; Size: 5000; Keys: str; Type:       dict; Time: 5.29e-05; CV: 1e-01
-iter values ; Size: 5000; Keys: str; Type: frozendict; Time: 4.49e-05; CV: 2e-01
-iter values ; Size: 5000; Keys: str; Type:        Map; Time: 9.01e-05; CV: 1e+00
+iter values ; Size: 5000; Keys: str; Type:       dict; Time: 7.01e-05; CV: 5e-01
+iter values ; Size: 5000; Keys: str; Type: frozendict; Time: 7.00e-05; CV: 1e-01
+iter values ; Size: 5000; Keys: str; Type:        Map; Time: 1.12e-04; CV: 2e-01
+iter values ; Size: 5000; Keys: str; Type: frozendict; Time: 7.00e-05; CV: 2e-01
+iter values ; Size: 5000; Keys: str; Type: FrozenDict; Time: 7.00e-05; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter values ; Size: 5000; Keys: int; Type:       dict; Time: 4.62e-05; CV: 6e-02
-iter values ; Size: 5000; Keys: int; Type: frozendict; Time: 4.17e-05; CV: 2e+00
-iter values ; Size: 5000; Keys: int; Type:        Map; Time: 7.02e-05; CV: 1e-01
+iter values ; Size: 5000; Keys: int; Type:       dict; Time: 6.80e-05; CV: 7e-02
+iter values ; Size: 5000; Keys: int; Type: frozendict; Time: 6.80e-05; CV: 1e-01
+iter values ; Size: 5000; Keys: int; Type:        Map; Time: 8.72e-05; CV: 3e-01
+iter values ; Size: 5000; Keys: int; Type: frozendict; Time: 6.79e-05; CV: 3e-01
+iter values ; Size: 5000; Keys: int; Type: FrozenDict; Time: 6.80e-05; CV: 7e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-iter items  ; Size:    5; Keys: str; Type:       dict; Time: 1.37e-07; CV: 1e+00
-iter items  ; Size:    5; Keys: str; Type: frozendict; Time: 1.45e-07; CV: 1e+00
-iter items  ; Size:    5; Keys: str; Type:        Map; Time: 2.30e-07; CV: 8e-02
+iter items  ; Size:    5; Keys: str; Type:       dict; Time: 1.80e-07; CV: 2e-01
+iter items  ; Size:    5; Keys: str; Type: frozendict; Time: 1.78e-07; CV: 1e-01
+iter items  ; Size:    5; Keys: str; Type:        Map; Time: 3.39e-07; CV: 8e-01
+iter items  ; Size:    5; Keys: str; Type: frozendict; Time: 1.78e-07; CV: 5e-01
+iter items  ; Size:    5; Keys: str; Type: FrozenDict; Time: 1.78e-07; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter items  ; Size:    5; Keys: int; Type:       dict; Time: 1.52e-07; CV: 3e-02
-iter items  ; Size:    5; Keys: int; Type: frozendict; Time: 1.46e-07; CV: 5e-02
-iter items  ; Size:    5; Keys: int; Type:        Map; Time: 2.20e-07; CV: 9e-02
+iter items  ; Size:    5; Keys: int; Type:       dict; Time: 1.73e-07; CV: 7e-02
+iter items  ; Size:    5; Keys: int; Type: frozendict; Time: 1.78e-07; CV: 8e-02
+iter items  ; Size:    5; Keys: int; Type:        Map; Time: 3.33e-07; CV: 1e+00
+iter items  ; Size:    5; Keys: int; Type: frozendict; Time: 1.73e-07; CV: 5e-01
+iter items  ; Size:    5; Keys: int; Type: FrozenDict; Time: 1.74e-07; CV: 3e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter items  ; Size: 5000; Keys: str; Type:       dict; Time: 1.13e-04; CV: 4e+00
-iter items  ; Size: 5000; Keys: str; Type: frozendict; Time: 1.07e-04; CV: 5e+00
-iter items  ; Size: 5000; Keys: str; Type:        Map; Time: 1.87e-04; CV: 5e-01
+iter items  ; Size: 5000; Keys: str; Type:       dict; Time: 1.17e-04; CV: 4e-01
+iter items  ; Size: 5000; Keys: str; Type: frozendict; Time: 1.18e-04; CV: 4e-01
+iter items  ; Size: 5000; Keys: str; Type:        Map; Time: 2.27e-04; CV: 8e-01
+iter items  ; Size: 5000; Keys: str; Type: frozendict; Time: 1.17e-04; CV: 2e-01
+iter items  ; Size: 5000; Keys: str; Type: FrozenDict; Time: 1.17e-04; CV: 5e-01
 ////////////////////////////////////////////////////////////////////////////////
-iter items  ; Size: 5000; Keys: int; Type:       dict; Time: 1.11e-04; CV: 2e-02
-iter items  ; Size: 5000; Keys: int; Type: frozendict; Time: 9.76e-05; CV: 2e-02
-iter items  ; Size: 5000; Keys: int; Type:        Map; Time: 1.66e-04; CV: 9e-02
+iter items  ; Size: 5000; Keys: int; Type:       dict; Time: 1.18e-04; CV: 1e-01
+iter items  ; Size: 5000; Keys: int; Type: frozendict; Time: 1.17e-04; CV: 8e-01
+iter items  ; Size: 5000; Keys: int; Type:        Map; Time: 1.88e-04; CV: 1e-01
+iter items  ; Size: 5000; Keys: int; Type: frozendict; Time: 1.17e-04; CV: 2e-01
+iter items  ; Size: 5000; Keys: int; Type: FrozenDict; Time: 1.17e-04; CV: 8e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-pickle.dumps; Size:    5; Keys: str; Type:       dict; Time: 7.35e-07; CV: 2e-01
-pickle.dumps; Size:    5; Keys: str; Type: frozendict; Time: 2.22e-06; CV: 6e-02
-pickle.dumps; Size:    5; Keys: str; Type:        Map; Time: 2.85e-06; CV: 2e-01
+pickle.dumps; Size:    5; Keys: str; Type:       dict; Time: 9.24e-07; CV: 6e-01
+pickle.dumps; Size:    5; Keys: str; Type: frozendict; Time: 2.07e-06; CV: 2e+00
+pickle.dumps; Size:    5; Keys: str; Type:        Map; Time: 2.48e-06; CV: 3e-01
+pickle.dumps; Size:    5; Keys: str; Type: frozendict; Time: 3.76e-06; CV: 5e-01
+pickle.dumps; Size:    5; Keys: str; Type: FrozenDict; Time: 2.71e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-pickle.dumps; Size:    5; Keys: int; Type:       dict; Time: 5.16e-07; CV: 2e-01
-pickle.dumps; Size:    5; Keys: int; Type: frozendict; Time: 2.06e-06; CV: 3e-01
-pickle.dumps; Size:    5; Keys: int; Type:        Map; Time: 2.70e-06; CV: 2e-01
+pickle.dumps; Size:    5; Keys: int; Type:       dict; Time: 7.26e-07; CV: 2e-01
+pickle.dumps; Size:    5; Keys: int; Type: frozendict; Time: 1.83e-06; CV: 2e-01
+pickle.dumps; Size:    5; Keys: int; Type:        Map; Time: 2.38e-06; CV: 3e-01
+pickle.dumps; Size:    5; Keys: int; Type: frozendict; Time: 3.60e-06; CV: 4e-01
+pickle.dumps; Size:    5; Keys: int; Type: FrozenDict; Time: 2.52e-06; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-pickle.dumps; Size: 5000; Keys: str; Type:       dict; Time: 6.37e-04; CV: 9e-02
-pickle.dumps; Size: 5000; Keys: str; Type: frozendict; Time: 6.69e-04; CV: 3e-01
-pickle.dumps; Size: 5000; Keys: str; Type:        Map; Time: 1.00e-03; CV: 1e-01
+pickle.dumps; Size: 5000; Keys: str; Type:       dict; Time: 1.34e-03; CV: 2e-01
+pickle.dumps; Size: 5000; Keys: str; Type: frozendict; Time: 1.42e-03; CV: 1e-01
+pickle.dumps; Size: 5000; Keys: str; Type:        Map; Time: 1.76e-03; CV: 2e-01
+pickle.dumps; Size: 5000; Keys: str; Type: frozendict; Time: 1.42e-03; CV: 2e-01
+pickle.dumps; Size: 5000; Keys: str; Type: FrozenDict; Time: 1.38e-03; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-pickle.dumps; Size: 5000; Keys: int; Type:       dict; Time: 1.58e-04; CV: 2e-02
-pickle.dumps; Size: 5000; Keys: int; Type: frozendict; Time: 1.75e-04; CV: 7e-02
-pickle.dumps; Size: 5000; Keys: int; Type:        Map; Time: 3.39e-04; CV: 2e-01
+pickle.dumps; Size: 5000; Keys: int; Type:       dict; Time: 1.77e-04; CV: 7e-02
+pickle.dumps; Size: 5000; Keys: int; Type: frozendict; Time: 2.07e-04; CV: 2e-01
+pickle.dumps; Size: 5000; Keys: int; Type:        Map; Time: 4.06e-04; CV: 3e-01
+pickle.dumps; Size: 5000; Keys: int; Type: frozendict; Time: 2.10e-04; CV: 2e-01
+pickle.dumps; Size: 5000; Keys: int; Type: FrozenDict; Time: 1.97e-04; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-pickle.loads; Size:    5; Keys: str; Type:       dict; Time: 9.56e-07; CV: 2e-01
-pickle.loads; Size:    5; Keys: str; Type: frozendict; Time: 2.12e-06; CV: 1e-01
-pickle.loads; Size:    5; Keys: str; Type:        Map; Time: 2.73e-06; CV: 9e-01
+pickle.loads; Size:    5; Keys: str; Type:       dict; Time: 1.03e-06; CV: 3e-01
+pickle.loads; Size:    5; Keys: str; Type: frozendict; Time: 2.79e-06; CV: 4e-01
+pickle.loads; Size:    5; Keys: str; Type:        Map; Time: 2.63e-06; CV: 3e-01
+pickle.loads; Size:    5; Keys: str; Type: frozendict; Time: 1.89e-06; CV: 3e-01
 ////////////////////////////////////////////////////////////////////////////////
-pickle.loads; Size:    5; Keys: int; Type:       dict; Time: 5.04e-07; CV: 6e-01
-pickle.loads; Size:    5; Keys: int; Type: frozendict; Time: 1.66e-06; CV: 8e-01
-pickle.loads; Size:    5; Keys: int; Type:        Map; Time: 2.26e-06; CV: 2e-01
+pickle.loads; Size:    5; Keys: int; Type:       dict; Time: 6.42e-07; CV: 1e+00
+pickle.loads; Size:    5; Keys: int; Type: frozendict; Time: 2.39e-06; CV: 4e-01
+pickle.loads; Size:    5; Keys: int; Type:        Map; Time: 2.10e-06; CV: 3e-01
+pickle.loads; Size:    5; Keys: int; Type: frozendict; Time: 1.49e-06; CV: 7e-01
 ////////////////////////////////////////////////////////////////////////////////
-pickle.loads; Size: 5000; Keys: str; Type:       dict; Time: 7.89e-04; CV: 1e-01
-pickle.loads; Size: 5000; Keys: str; Type: frozendict; Time: 8.30e-04; CV: 1e-01
-pickle.loads; Size: 5000; Keys: str; Type:        Map; Time: 1.56e-03; CV: 1e-01
+pickle.loads; Size: 5000; Keys: str; Type:       dict; Time: 7.44e-04; CV: 5e-01
+pickle.loads; Size: 5000; Keys: str; Type: frozendict; Time: 8.26e-04; CV: 2e+00
+pickle.loads; Size: 5000; Keys: str; Type:        Map; Time: 1.62e-03; CV: 2e+00
+pickle.loads; Size: 5000; Keys: str; Type: frozendict; Time: 8.36e-04; CV: 2e+00
 ////////////////////////////////////////////////////////////////////////////////
-pickle.loads; Size: 5000; Keys: int; Type:       dict; Time: 3.22e-04; CV: 4e-02
-pickle.loads; Size: 5000; Keys: int; Type: frozendict; Time: 3.66e-04; CV: 2e-01
-pickle.loads; Size: 5000; Keys: int; Type:        Map; Time: 9.39e-04; CV: 6e-01
+pickle.loads; Size: 5000; Keys: int; Type:       dict; Time: 3.46e-04; CV: 1e-01
+pickle.loads; Size: 5000; Keys: int; Type: frozendict; Time: 3.89e-04; CV: 3e-01
+pickle.loads; Size: 5000; Keys: int; Type:        Map; Time: 1.04e-03; CV: 2e-01
+pickle.loads; Size: 5000; Keys: int; Type: frozendict; Time: 3.91e-04; CV: 1e+00
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-fromkeys    ; Size:    5; Keys: str; Type:       dict; Time: 2.35e-07; CV: 4e-02
-fromkeys    ; Size:    5; Keys: str; Type: frozendict; Time: 2.53e-07; CV: 4e-02
+fromkeys    ; Size:    5; Keys: str; Type:       dict; Time: 2.99e-07; CV: 3e-01
+fromkeys    ; Size:    5; Keys: str; Type: frozendict; Time: 1.42e-06; CV: 8e-02
+fromkeys    ; Size:    5; Keys: str; Type: frozendict; Time: 2.81e-07; CV: 3e-01
+fromkeys    ; Size:    5; Keys: str; Type: FrozenDict; Time: 4.61e-06; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-fromkeys    ; Size:    5; Keys: int; Type:       dict; Time: 2.29e-07; CV: 1e+00
-fromkeys    ; Size:    5; Keys: int; Type: frozendict; Time: 2.64e-07; CV: 1e-02
+fromkeys    ; Size:    5; Keys: int; Type:       dict; Time: 3.08e-07; CV: 2e-01
+fromkeys    ; Size:    5; Keys: int; Type: frozendict; Time: 1.46e-06; CV: 9e-02
+fromkeys    ; Size:    5; Keys: int; Type: frozendict; Time: 3.05e-07; CV: 1e-01
+fromkeys    ; Size:    5; Keys: int; Type: FrozenDict; Time: 4.69e-06; CV: 3e-01
 ////////////////////////////////////////////////////////////////////////////////
-fromkeys    ; Size: 5000; Keys: str; Type:       dict; Time: 2.10e-04; CV: 1e-01
-fromkeys    ; Size: 5000; Keys: str; Type: frozendict; Time: 2.17e-04; CV: 2e-01
+fromkeys    ; Size: 5000; Keys: str; Type:       dict; Time: 2.51e-04; CV: 2e-01
+fromkeys    ; Size: 5000; Keys: str; Type: frozendict; Time: 2.94e-04; CV: 2e-01
+fromkeys    ; Size: 5000; Keys: str; Type: frozendict; Time: 2.46e-04; CV: 2e-01
+fromkeys    ; Size: 5000; Keys: str; Type: FrozenDict; Time: 3.64e-03; CV: 1e-01
 ////////////////////////////////////////////////////////////////////////////////
-fromkeys    ; Size: 5000; Keys: int; Type:       dict; Time: 1.50e-04; CV: 1e+00
-fromkeys    ; Size: 5000; Keys: int; Type: frozendict; Time: 1.76e-04; CV: 3e-01
+fromkeys    ; Size: 5000; Keys: int; Type:       dict; Time: 1.72e-04; CV: 1e-01
+fromkeys    ; Size: 5000; Keys: int; Type: frozendict; Time: 2.01e-04; CV: 2e-01
+fromkeys    ; Size: 5000; Keys: int; Type: frozendict; Time: 1.80e-04; CV: 1e-01
+fromkeys    ; Size: 5000; Keys: int; Type: FrozenDict; Time: 3.55e-03; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-set         ; Size:    5; Keys: str; Type:       dict; Time: 8.75e-08; CV: 2e+00
-set         ; Size:    5; Keys: str; Type: frozendict; Time: 9.38e-08; CV: 4e-01
-set         ; Size:    5; Keys: str; Type:        Map; Time: 1.46e-07; CV: 3e-01
+set         ; Size:    5; Keys: str; Type:       dict; Time: 1.08e-07; CV: 9e-01
+set         ; Size:    5; Keys: str; Type: frozendict; Time: 7.44e-07; CV: 3e-01
+set         ; Size:    5; Keys: str; Type:        Map; Time: 1.81e-07; CV: 3e-01
 ////////////////////////////////////////////////////////////////////////////////
-set         ; Size:    5; Keys: int; Type:       dict; Time: 8.98e-08; CV: 3e-01
-set         ; Size:    5; Keys: int; Type: frozendict; Time: 1.03e-07; CV: 1e-01
-set         ; Size:    5; Keys: int; Type:        Map; Time: 1.51e-07; CV: 3e-01
+set         ; Size:    5; Keys: int; Type:       dict; Time: 1.08e-07; CV: 2e-01
+set         ; Size:    5; Keys: int; Type: frozendict; Time: 7.47e-07; CV: 9e-01
+set         ; Size:    5; Keys: int; Type:        Map; Time: 1.74e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-set         ; Size: 5000; Keys: str; Type:       dict; Time: 3.44e-05; CV: 2e-01
-set         ; Size: 5000; Keys: str; Type: frozendict; Time: 3.41e-05; CV: 1e-01
-set         ; Size: 5000; Keys: str; Type:        Map; Time: 3.37e-07; CV: 3e+00
+set         ; Size: 5000; Keys: str; Type:       dict; Time: 6.63e-05; CV: 1e-01
+set         ; Size: 5000; Keys: str; Type: frozendict; Time: 6.73e-05; CV: 7e-02
+set         ; Size: 5000; Keys: str; Type:        Map; Time: 4.35e-07; CV: 3e-01
 ////////////////////////////////////////////////////////////////////////////////
-set         ; Size: 5000; Keys: int; Type:       dict; Time: 1.51e-05; CV: 1e-01
-set         ; Size: 5000; Keys: int; Type: frozendict; Time: 1.43e-05; CV: 4e+00
-set         ; Size: 5000; Keys: int; Type:        Map; Time: 3.29e-07; CV: 8e-01
+set         ; Size: 5000; Keys: int; Type:       dict; Time: 3.07e-05; CV: 1e-01
+set         ; Size: 5000; Keys: int; Type: frozendict; Time: 3.18e-05; CV: 1e-01
+set         ; Size: 5000; Keys: int; Type:        Map; Time: 4.36e-07; CV: 2e-01
 ################################################################################
 ////////////////////////////////////////////////////////////////////////////////
-delete      ; Size:    5; Keys: str; Type:       dict; Time: 8.78e-08; CV: 5e-01
-delete      ; Size:    5; Keys: str; Type: frozendict; Time: 9.52e-08; CV: 3e-01
-delete      ; Size:    5; Keys: str; Type:        Map; Time: 1.01e-07; CV: 2e+00
+delete      ; Size:    5; Keys: str; Type:       dict; Time: 1.12e-07; CV: 7e-01
+delete      ; Size:    5; Keys: str; Type: frozendict; Time: 7.64e-07; CV: 6e-01
+delete      ; Size:    5; Keys: str; Type:        Map; Time: 1.25e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-delete      ; Size:    5; Keys: int; Type:       dict; Time: 9.00e-08; CV: 1e-01
-delete      ; Size:    5; Keys: int; Type: frozendict; Time: 1.06e-07; CV: 8e-02
-delete      ; Size:    5; Keys: int; Type:        Map; Time: 1.05e-07; CV: 6e-02
+delete      ; Size:    5; Keys: int; Type:       dict; Time: 1.05e-07; CV: 3e-01
+delete      ; Size:    5; Keys: int; Type: frozendict; Time: 7.43e-07; CV: 5e-01
+delete      ; Size:    5; Keys: int; Type:        Map; Time: 1.24e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-delete      ; Size: 5000; Keys: str; Type:       dict; Time: 3.42e-05; CV: 2e-02
-delete      ; Size: 5000; Keys: str; Type: frozendict; Time: 3.67e-05; CV: 2e+00
-delete      ; Size: 5000; Keys: str; Type:        Map; Time: 2.96e-07; CV: 3e+00
+delete      ; Size: 5000; Keys: str; Type:       dict; Time: 6.62e-05; CV: 1e-01
+delete      ; Size: 5000; Keys: str; Type: frozendict; Time: 6.72e-05; CV: 1e-01
+delete      ; Size: 5000; Keys: str; Type:        Map; Time: 3.65e-07; CV: 2e-01
 ////////////////////////////////////////////////////////////////////////////////
-delete      ; Size: 5000; Keys: int; Type:       dict; Time: 1.51e-05; CV: 2e-01
-delete      ; Size: 5000; Keys: int; Type: frozendict; Time: 2.20e-05; CV: 5e+00
-delete      ; Size: 5000; Keys: int; Type:        Map; Time: 2.98e-07; CV: 1e+00
+delete      ; Size: 5000; Keys: int; Type:       dict; Time: 2.83e-05; CV: 4e-01
+delete      ; Size: 5000; Keys: int; Type: frozendict; Time: 2.93e-05; CV: 3e-01
+delete      ; Size: 5000; Keys: int; Type:        Map; Time: 3.78e-07; CV: 2e-01
+################################################################################
+////////////////////////////////////////////////////////////////////////////////
+hash        ; Size:    5; Keys: str; Type: frozendict; Time: 1.49e-07; CV: 1e-01
+hash        ; Size:    5; Keys: str; Type:        Map; Time: 4.68e-08; CV: 3e-01
+hash        ; Size:    5; Keys: str; Type: frozendict; Time: 4.52e-08; CV: 3e-01
+hash        ; Size:    5; Keys: str; Type: FrozenDict; Time: 1.16e-07; CV: 2e-01
+////////////////////////////////////////////////////////////////////////////////
+hash        ; Size:    5; Keys: int; Type: frozendict; Time: 1.49e-07; CV: 2e-01
+hash        ; Size:    5; Keys: int; Type:        Map; Time: 4.63e-08; CV: 2e-01
+hash        ; Size:    5; Keys: int; Type: frozendict; Time: 4.52e-08; CV: 2e-01
+hash        ; Size:    5; Keys: int; Type: FrozenDict; Time: 1.16e-07; CV: 6e-01
+////////////////////////////////////////////////////////////////////////////////
+hash        ; Size: 5000; Keys: str; Type: frozendict; Time: 1.49e-07; CV: 2e+00
+hash        ; Size: 5000; Keys: str; Type:        Map; Time: 4.70e-08; CV: 7e-01
+hash        ; Size: 5000; Keys: str; Type: frozendict; Time: 4.53e-08; CV: 8e-01
+hash        ; Size: 5000; Keys: str; Type: FrozenDict; Time: 1.16e-07; CV: 2e-01
+////////////////////////////////////////////////////////////////////////////////
+hash        ; Size: 5000; Keys: int; Type: frozendict; Time: 1.49e-07; CV: 3e+00
+hash        ; Size: 5000; Keys: int; Type:        Map; Time: 4.67e-08; CV: 2e+00
+hash        ; Size: 5000; Keys: int; Type: frozendict; Time: 4.60e-08; CV: 1e+00
+hash        ; Size: 5000; Keys: int; Type: FrozenDict; Time: 1.16e-07; CV: 3e-01
 ################################################################################
 ```
 
