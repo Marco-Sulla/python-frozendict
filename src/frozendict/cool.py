@@ -310,6 +310,11 @@ def deepfreeze(
         else:  # pragma: no cover
             raise
     
+    if freeze is type_o and hasattr(type_o, "_fields"):
+        # namedtuple: its constructor takes one argument per field,
+        # unlike tuple, which takes a single iterable.
+        return freeze(*o_copy)
+
     return freeze(o_copy)
 
 
