@@ -271,3 +271,16 @@ def test_get_items():
 def test_no_dict_and_hash(no_dict_and_hash):
     with pytest.raises(TypeError):
         cool.deepfreeze(no_dict_and_hash)
+
+
+def test_deepfreeze_namedtuple():
+    from collections import namedtuple
+
+    Point = namedtuple("Point", ["x", "y"])
+    result = cool.deepfreeze(Point([1, 2], {"a": [3]}))
+
+    assert result == Point((1, 2), frozendict({"a": (3,)}))
+    assert type(result) is Point
+
+    Single = namedtuple("Single", ["x"])
+    assert cool.deepfreeze(Single([1])) == Single((1,))
