@@ -68,6 +68,47 @@ def custom_inverse_converter(o):
     return dict(**o, y="mbuti")
 
 
+class ByteValues(list):
+    pass
+
+
+class DictSubclass(dict):
+    pass
+
+
+class SetSubclass(set):
+    pass
+
+
+class BytearraySubclass(bytearray):
+    pass
+
+
+class TupleSubclass(tuple):
+    pass
+
+
+def custom_dict(o):
+    return (
+        "custom-dict",
+        tuple(
+            (key, cool.deepfreeze(value))
+            for key, value in o.items()
+        ),
+    )
+
+
+def custom_set(o):
+    return (
+        "custom-set",
+        frozenset(cool.deepfreeze(x) for x in o),
+    )
+
+
+def custom_bytearray(o):
+    return ("custom-bytearray", bytes(o))
+
+
 @pytest.fixture
 def before_cure_inverse():
     return [frozendict(a={1: 2})]
@@ -271,3 +312,61 @@ def test_get_items():
 def test_no_dict_and_hash(no_dict_and_hash):
     with pytest.raises(TypeError):
         cool.deepfreeze(no_dict_and_hash)
+
+
+def test_deepfreeze_registered_list_subclass():
+    cool.register(ByteValues, bytes)
+
+    try:
+        assert cool.deepfreeze(
+            ByteValues([65, 66])
+        ) == b"AB"
+        assert cool.deepfreeze(
+            {"x": ByteValues([65, 66])}
+        ) == frozendict(x=b"AB")
+    finally:
+        cool.unregister(ByteValues)
+
+
+def test_deepfreeze_registered_dict_subclass():
+    cool.register(DictSubclass, custom_dict)
+
+    try:
+        assert cool.deepfreeze(
+            DictSubclass(a=[1, 2])
+        ) == ("custom-dict", (("a", (1, 2)),))
+    finally:
+        cool.unregister(DictSubclass)
+
+
+def test_deepfreeze_registered_set_subclass():
+    cool.register(SetSubclass, custom_set)
+
+    try:
+        assert cool.deepfreeze(
+            SetSubclass({1, 2})
+        ) == ("custom-set", frozenset({1, 2}))
+    finally:
+        cool.unregister(SetSubclass)
+
+
+def test_deepfreeze_registered_bytearray_subclass():
+    cool.register(BytearraySubclass, custom_bytearray)
+
+    try:
+        assert cool.deepfreeze(
+            BytearraySubclass(b"AB")
+        ) == ("custom-bytearray", b"AB")
+    finally:
+        cool.unregister(BytearraySubclass)
+
+
+def test_deepfreeze_registered_tuple_subclass():
+    cool.register(TupleSubclass, frozenset)
+
+    try:
+        assert cool.deepfreeze(
+            TupleSubclass(([1, 2], 3))
+        ) == frozenset({(1, 2), 3})
+    finally:
+        cool.unregister(TupleSubclass)
