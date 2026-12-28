@@ -151,9 +151,11 @@ _freeze_types = (
 
 def getFreezeTypes():
     return (tuple(
-        _freeze_types + 
+        # Custom converters take precedence over built-in types, so a
+        # registered subclass is matched before its built-in base.
         [x for x in _freeze_conversion_map_custom] + 
-        [x for x in _freeze_conversion_inverse_map_custom]
+        [x for x in _freeze_conversion_inverse_map_custom] + 
+        _freeze_types
     ))
 
 
@@ -272,8 +274,16 @@ def deepfreeze(
     freeze_conversion_map = getFreezeConversionMap()
     
     freeze_conversion_map = freeze_conversion_map | custom_converters
+
+    custom_type = (
+        base_type_o in custom_converters or
+        base_type_o in _freeze_conversion_map_custom
+    )
     
-    if base_type_o in _freeze_types_plain:
+    if (
+        base_type_o in _freeze_types_plain or
+        (custom_type and isinstance(o, _freeze_types_plain))
+    ):
         return freeze_conversion_map[base_type_o](o)
     
     if not isIterableNotString(o):
@@ -290,6 +300,13 @@ def deepfreeze(
     
     if frozen_type:
         o = freeze_conversion_inverse_map[base_type_o](o)
+    elif custom_type:
+        for inverse_type, inverse_converter in (
+            _freeze_conversion_inverse_map.items()
+        ):
+            if isinstance(o, inverse_type):
+                o = inverse_converter(o)
+                break
     
     from copy import copy
     
