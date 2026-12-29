@@ -280,10 +280,7 @@ def deepfreeze(
         base_type_o in _freeze_conversion_map_custom
     )
     
-    if (
-        base_type_o in _freeze_types_plain or
-        (custom_type and isinstance(o, _freeze_types_plain))
-    ):
+    if isinstance(o, _freeze_types_plain):
         return freeze_conversion_map[base_type_o](o)
     
     if not isIterableNotString(o):
