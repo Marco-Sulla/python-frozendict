@@ -1,6 +1,7 @@
 from collections import ChainMap, OrderedDict, UserDict
 from collections.abc import MutableSequence, Sequence
 from enum import Enum
+from shelve import Shelf
 from types import MappingProxyType
 
 import frozendict as cool
@@ -137,17 +138,9 @@ def test_deepfreeze(before_cure, after_cure):
     assert cool.deepfreeze(before_cure) == after_cure
 
 
-def test_deepfreeze_non_dict_mapping():
-    # MutableMapping is in the conversion map, so mappings that are not
-    # dict subclasses must freeze like the equivalent dict, nested too
-    for mapping in (UserDict, ChainMap):
-        assert cool.deepfreeze(
-            mapping({"items": [1, 2]})
-        ) == frozendict(items=(1, 2))
-    
-    assert cool.deepfreeze(
-        {"nested": UserDict({"x": [1]})}
-    ) == frozendict(nested=frozendict(x=(1,)))
+@pytest.mark.parametrize("mapping", (UserDict, ChainMap))
+def test_deepfreeze_non_dict_mapping(mapping):
+    assert cool.deepfreeze([mapping({"x": [1]})]) == (frozendict(x=(1,)),)
 
 
 def test_deepfreeze_object_attributes():
@@ -270,6 +263,17 @@ def test_original_immutate():
     cool.deepfreeze(unfrozen)
     
     assert type(unfrozen["nested"]) is dict
+    
+    # their copies share the data with them
+    seq = MutableSeq([[1]])
+    shelf = Shelf({})
+    shelf["x"] = [1]
+    
+    for converters in (None, {MutableSeq: tuple, Shelf: frozendict}):
+        cool.deepfreeze([seq, shelf], custom_converters=converters)
+        
+        assert seq[0] == [1]
+        assert shelf["x"] == [1]
 
 
 def test_enum(my_enum):
