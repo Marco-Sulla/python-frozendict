@@ -30,7 +30,7 @@ def getItems(o):
         raise TypeError("object must be an iterable")
     
     if isinstance(o, abc.Mapping):
-        return dict.items
+        return type(o).items
     
     return enumerate
 
@@ -131,6 +131,8 @@ _freeze_conversion_inverse_map = frozendict({
     frozendict: dict, 
     MappingProxyType: dict, 
     tuple: list, 
+    MutableMapping: dict, 
+    MutableSequence: list, 
 })
 
 _freeze_conversion_inverse_map_custom = {}
@@ -291,9 +293,11 @@ def deepfreeze(
     if frozen_type:
         o = freeze_conversion_inverse_map[base_type_o](o)
     
-    from copy import copy
+    from copy import copy, deepcopy
     
-    o_copy = copy(o)
+    # the copy of another class may share its data with the original
+    copy_fun = copy if isinstance(o, (dict, list)) else deepcopy
+    o_copy = copy_fun(o)
     
     for k, v in getItems(o_copy)(o_copy):
         o_copy[k] = deepfreeze(
