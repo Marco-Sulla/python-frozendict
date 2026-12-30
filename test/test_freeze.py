@@ -217,6 +217,24 @@ def test_deepfreeze_custom(a):
     ) == custom_a_converter(a)
 
 
+@pytest.mark.parametrize("base, o, converter, after", (
+    (list, [65, 66], bytes, b"AB"),
+    (set, {1}, tuple, (1,)),
+))
+def test_register_subclass(base, o, converter, after):
+    class Sub(base):
+        pass
+    
+    cool.register(Sub, converter)
+    
+    try:
+        res = cool.deepfreeze(Sub(o))
+    finally:
+        cool.unregister(Sub)
+    
+    assert res == after
+
+
 def test_deepfreeze_inverse(before_cure_inverse, after_cure_inverse):
     assert cool.deepfreeze(
         before_cure_inverse,
