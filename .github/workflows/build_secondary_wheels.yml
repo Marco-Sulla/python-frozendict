@@ -124,49 +124,76 @@ jobs:
       fail-fast: false
       matrix:
         py: [310, 39, 38]
-        os: [
-          ubuntu-latest,
-          ubuntu-24.04-arm,
-          windows-latest,
-          macos-latest
+        # Match include rows by build target, not by a runner shared by several targets.
+        target: [
+          musllinux_x86_64,
+          manylinux_aarch64,
+          musllinux_aarch64,
+          win_arm64,
+          macosx_x86_64,
+          macosx_arm64,
+          macosx_universal2,
+          manylinux_i686,
+          musllinux_i686,
+          manylinux_armv7l,
+          musllinux_armv7l,
+          win32
         ]
+        exclude:
+          # cibuildwheel has no CPython 3.8 Windows Arm64 build.
+          - py: 38
+            target: win_arm64
         include:
-          - os: ubuntu-latest
+          - target: musllinux_x86_64
+            os: ubuntu-latest
             cbw_os: musllinux_
             arch: x86_64
-          - os: ubuntu-24.04-arm
+          - target: manylinux_aarch64
+            os: ubuntu-24.04-arm
             cbw_os: manylinux_
             arch: aarch64
-          - os: ubuntu-24.04-arm
+          - target: musllinux_aarch64
+            os: ubuntu-24.04-arm
             cbw_os: musllinux_
             arch: aarch64
-          - os: windows-latest
+          - target: win_arm64
+            os: windows-11-arm
             cbw_os: win_
             arch: arm64
-          - os: macos-latest
+            cibw_arch: ARM64
+          - target: macosx_x86_64
+            os: macos-latest
             cbw_os: macosx_
             arch: x86_64
-          - os: macos-latest
+          - target: macosx_arm64
+            os: macos-latest
             cbw_os: macosx_
             arch: arm64
-          - os: macos-latest
+          - target: macosx_universal2
+            os: macos-latest
             cbw_os: macosx_
             arch: universal2
-          - os: ubuntu-latest
+          - target: manylinux_i686
+            os: ubuntu-latest
             cbw_os: manylinux_
             arch: i686
-          - os: ubuntu-latest
+          - target: musllinux_i686
+            os: ubuntu-latest
             cbw_os: musllinux_
             arch: i686
-          - os: ubuntu-24.04-arm
+          - target: manylinux_armv7l
+            os: ubuntu-24.04-arm
             cbw_os: manylinux_
             arch: armv7l
-          - os: ubuntu-24.04-arm
+          - target: musllinux_armv7l
+            os: ubuntu-24.04-arm
             cbw_os: musllinux_
             arch: armv7l
-          - os: windows-latest
+          - target: win32
+            os: windows-latest
             cbw_os: win32
             arch: ""
+            cibw_arch: x86
 
     steps:
       - uses: actions/checkout@v3
@@ -187,7 +214,7 @@ jobs:
         env:
           CIBW_BUILD: >
             cp${{ matrix.py }}-${{ matrix.cbw_os }}${{ matrix.arch }}
-          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_ARCHS: ${{ matrix.cibw_arch || matrix.arch }}
           CIBW_BUILD_FRONTEND: build[uv]
           CIBW_CONTAINER_ENGINE: podman
           CIBW_TEST_ENVIRONMENT: PYTHONHASHSEED=${{ steps.seed.outputs.value }}
@@ -213,46 +240,67 @@ jobs:
       fail-fast: false
       matrix:
         py: [37, 36]
-        os: [
-          ubuntu-latest,
-          ubuntu-24.04-arm,
-          windows-latest,
-          macos-latest
+        # Each target must augment its own combination rather than overwrite a shared OS row.
+        target: [
+          manylinux_x86_64,
+          musllinux_x86_64,
+          manylinux_aarch64,
+          musllinux_aarch64,
+          win_amd64,
+          macosx_x86_64,
+          manylinux_i686,
+          musllinux_i686,
+          manylinux_armv7l,
+          musllinux_armv7l,
+          win32
         ]
         include:
-          - os: ubuntu-latest
+          - target: manylinux_x86_64
+            os: ubuntu-latest
             cbw_os: manylinux_
             arch: x86_64
-          - os: ubuntu-latest
+          - target: musllinux_x86_64
+            os: ubuntu-latest
             cbw_os: musllinux_
             arch: x86_64
-          - os: ubuntu-24.04-arm
+          - target: manylinux_aarch64
+            os: ubuntu-24.04-arm
             cbw_os: manylinux_
             arch: aarch64
-          - os: ubuntu-24.04-arm
+          - target: musllinux_aarch64
+            os: ubuntu-24.04-arm
             cbw_os: musllinux_
             arch: aarch64
-          - os: windows-latest
+          - target: win_amd64
+            os: windows-latest
             cbw_os: win_
             arch: amd64
-          - os: macos-latest
+            cibw_arch: AMD64
+          - target: macosx_x86_64
+            os: macos-latest
             cbw_os: macosx_
             arch: x86_64
-          - os: ubuntu-latest
+          - target: manylinux_i686
+            os: ubuntu-latest
             cbw_os: manylinux_
             arch: i686
-          - os: ubuntu-latest
+          - target: musllinux_i686
+            os: ubuntu-latest
             cbw_os: musllinux_
             arch: i686
-          - os: ubuntu-24.04-arm
+          - target: manylinux_armv7l
+            os: ubuntu-24.04-arm
             cbw_os: manylinux_
             arch: armv7l
-          - os: ubuntu-24.04-arm
+          - target: musllinux_armv7l
+            os: ubuntu-24.04-arm
             cbw_os: musllinux_
             arch: armv7l
-          - os: windows-latest
+          - target: win32
+            os: windows-latest
             cbw_os: win32
             arch: ""
+            cibw_arch: x86
 
     steps:
       - uses: actions/checkout@v3
@@ -273,7 +321,7 @@ jobs:
         env:
           CIBW_BUILD: >
             cp${{ matrix.py }}-${{ matrix.cbw_os }}${{ matrix.arch }}
-          CIBW_ARCHS: ${{ matrix.arch == '' && 'x86' || matrix.arch }}
+          CIBW_ARCHS: ${{ matrix.cibw_arch || matrix.arch }}
           CIBW_BUILD_FRONTEND: build[uv]
           CIBW_CONTAINER_ENGINE: podman
           CIBW_ENVIRONMENT: PYTHONHASHSEED=${{ steps.seed.outputs.value }}
@@ -316,8 +364,25 @@ jobs:
     needs: [build_wheels_qemu, build_old_wheels_qemu, build_wheels, build_old_wheels]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v3
+
       - uses: actions/upload-artifact/merge@v7
         with:
           name: secondary_wheels
           delete-merged: true
           compression-level: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: secondary_wheels
+          path: wheelhouse
+
+      - name: Check required Windows Arm64 wheels
+        shell: python
+        run: |
+          from pathlib import Path
+
+          for abi in ("cp39", "cp310"):
+              pattern = f"frozendict-*-{abi}-{abi}-win_arm64.whl"
+              if not any(Path("wheelhouse").glob(pattern)):
+                  raise SystemExit(f"Missing Windows Arm64 wheel for {abi}")
