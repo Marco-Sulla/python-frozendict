@@ -153,9 +153,9 @@ _freeze_types = (
 
 def getFreezeTypes():
     return (tuple(
-        _freeze_types + 
         [x for x in _freeze_conversion_map_custom] + 
-        [x for x in _freeze_conversion_inverse_map_custom]
+        [x for x in _freeze_conversion_inverse_map_custom] + 
+        _freeze_types
     ))
 
 
@@ -275,7 +275,7 @@ def deepfreeze(
     
     freeze_conversion_map = freeze_conversion_map | custom_converters
     
-    if base_type_o in _freeze_types_plain:
+    if isinstance(o, _freeze_types_plain):
         return freeze_conversion_map[base_type_o](o)
     
     if not isIterableNotString(o):
