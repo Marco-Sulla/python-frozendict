@@ -314,6 +314,10 @@ def deepfreeze(
         else:  # pragma: no cover
             raise
     
+    if freeze is type_o and hasattr(type_o, "_fields"):
+        # namedtuple
+        return freeze._make(o_copy)
+
     return freeze(o_copy)
 
 
