@@ -306,3 +306,15 @@ def test_get_items():
 def test_no_dict_and_hash(no_dict_and_hash):
     with pytest.raises(TypeError):
         cool.deepfreeze(no_dict_and_hash)
+
+
+def test_deepfreeze_writable_memoryview():
+    data = bytearray(b"ab")
+    frozen = cool.deepfreeze({"payload": memoryview(data)})
+    assert frozen == frozendict(payload=b"ab")
+    # the frozen copy must not change when the original buffer does
+    data[0] = ord("z")
+    assert frozen["payload"] == b"ab"
+    # a read-only view is already immutable and is kept as is
+    readonly = memoryview(b"ab")
+    assert cool.deepfreeze(readonly) is readonly

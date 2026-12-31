@@ -240,6 +240,12 @@ def deepfreeze(
             break
     
     if base_type_o is None:
+        if isinstance(o, memoryview) and not o.readonly:
+            # A writable memoryview is mutable and unhashable, so it
+            # cannot be returned as is; freeze it like a bytearray.
+            # Read-only views are hashable and kept unchanged below.
+            return o.tobytes()
+        
         # this is before hash check because all object in Python are
         # hashable by default, if not explicitly suppressed
         try:
